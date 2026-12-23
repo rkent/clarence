@@ -11,3 +11,4 @@ src/audio_common/
 **/venv
 .packages
 repos/
+.env
