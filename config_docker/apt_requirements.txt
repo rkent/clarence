@@ -1,0 +1,6 @@
+# Workspace-wide apt packages. Package-specific ones are in apt_requirements.txt
+# next to each package.xml.
+# Debugging and development tools
+gdbserver gdb bsdmainutils lsof python3-colcon-clean
+# ALSA tools, and the plugins that connect ALSA to a sound server
+libasound2-plugins alsa-utils

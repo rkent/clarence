@@ -39,7 +39,7 @@ launch:
         value: "Speaker"
       -
         name: device
-        value: "speaker"
+        value: "ros_speaker"
   - node:
       pkg: "alsa_gain"
       exec: "alsa_gain"
@@ -48,10 +48,10 @@ launch:
       param:
       -
         name: control
-        value: "mike_softvol"
+        value: "ros_mike_softvol_ctl"
       -
         name: device
-        value: "mike"
+        value: "ros_mike"
   - node:
       pkg: "audio_capture"
       exec: "audio_capture_node"
@@ -60,7 +60,7 @@ launch:
       param:
       -
         name: device
-        value: "mike"
+        value: "ros_mike"
       -
         name: sample_rate
         value: 16000

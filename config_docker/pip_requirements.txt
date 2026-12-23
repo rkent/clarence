@@ -1,0 +1,4 @@
+# Workspace-wide pip packages. Package-specific ones are in pip_requirements.txt
+# next to each package.xml.
+# GPIO on the Pi 5, for gpio_leds
+rpi-lgpio

@@ -13,6 +13,8 @@
   <test_depend>ament_xmllint</test_depend>
   <test_depend>python3-pytest</test_depend>
 
+  <exec_depend>alsa_gain</exec_depend>
+  <exec_depend>audio_capture</exec_depend>
   <exec_depend>gpio_leds_msgs</exec_depend>
   <exec_depend>rosbridge_server</exec_depend>
   <exec_depend>rclpy</exec_depend>

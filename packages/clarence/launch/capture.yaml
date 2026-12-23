@@ -9,7 +9,7 @@ launch:
       param:
       -
         name: device
-        value: "mike"
+        value: "ros_mike"
       -
         name: sample_rate
         value: 16000

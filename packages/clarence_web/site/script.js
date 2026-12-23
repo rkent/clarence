@@ -10,6 +10,7 @@ function setupRosConnection() {
     subscribe_to_cpu_temperature();
     subscribe_to_cpu_percent();
     subscribe_to_alsa_gain();
+    subscribe_to_alsa_mute();
   });
 
   ros.on('error', function(error) {
@@ -55,13 +56,10 @@ function publishServoMessage() {
 }
 
 function publishAlsaGainMessage(device, control, percent) {
-  const muted = false;
-  
   const alsaGainMessage = new ROSLIB.Message({
     device: device,
     control: control,
-    percent: [percent, percent],
-    muted: muted
+    percent: [percent, percent]
   });
   
   const alsaGainPublisher = new ROSLIB.Topic({
@@ -71,7 +69,20 @@ function publishAlsaGainMessage(device, control, percent) {
   });
   
   alsaGainPublisher.publish(alsaGainMessage);
+
+  // Setting the gain also unmutes the control
+  const alsaMutePublisher = new ROSLIB.Topic({
+    ros: ros,
+    name: '/alsa_mute_set',
+    messageType: 'alsa_gain_msgs/AlsaMute'
+  });
+  alsaMutePublisher.publish(new ROSLIB.Message({
+    device: device,
+    control: control,
+    muted: false
+  }));
 }
+
 function publishTickMessage() {
     const number = parseInt(document.getElementById('servoNumber').value);
     const ticks = parseInt(document.getElementById('servoTickPosition').value);
@@ -133,12 +144,28 @@ function subscribe_to_alsa_gain() {
   });
   alsaGainSubscriber.subscribe(function(message) {
     console.log('Received ALSA Gain:', message.percent);
-    if (message.device == 'speaker') {
+    if (message.device == 'ros_speaker') {
       document.getElementById('alsaSpeakerGain').textContent = message.percent[0].toFixed(0) + '%';
-      document.getElementById('alsaSpeakerMuted').textContent = message.muted[0] ? 'Yes' : 'No';
-    } else if (message.device == 'mike') {
+    } else if (message.device == 'ros_mike') {
       document.getElementById('alsaMikeGain').textContent = message.percent[0].toFixed(0) + '%';
-      document.getElementById('alsaMikeMuted').textContent = message.muted[0] ? 'Yes' : 'No';
+    } else {
+      console.warn('Unknown ALSA device:', message.device);
+    }
+  });
+}
+
+function subscribe_to_alsa_mute() {
+  // Subscribe to ALSA mute state topic
+  const alsaMuteSubscriber = new ROSLIB.Topic({
+    ros: ros,
+    name: '/alsa_mute',
+    messageType: 'alsa_gain_msgs/AlsaMute'
+  });
+  alsaMuteSubscriber.subscribe(function(message) {
+    if (message.device == 'ros_speaker') {
+      document.getElementById('alsaSpeakerMuted').textContent = message.muted ? 'Yes' : 'No';
+    } else if (message.device == 'ros_mike') {
+      document.getElementById('alsaMikeMuted').textContent = message.muted ? 'Yes' : 'No';
     } else {
       console.warn('Unknown ALSA device:', message.device);
     }
@@ -183,7 +210,7 @@ document.getElementById("speakerGainSlider").addEventListener("input", function(
     // Action to perform when Enter is pressed
     event.preventDefault(); // Prevent default form submission if applicable
     // Call a function, submit a form, or trigger other actions
-    const device ="speaker";
+    const device ="ros_speaker";
     const control = "Speaker";
     console.log(`Speaker Gain input, ${this.value}`);
     publishAlsaGainMessage(device, control, parseInt(this.value));
@@ -193,8 +220,8 @@ document.getElementById("mikeGainSlider").addEventListener("input", function(eve
     // Action to perform when Enter is pressed
     event.preventDefault(); // Prevent default form submission if applicable
     // Call a function, submit a form, or trigger other actions
-    const device ="mike";
-    const control = "mike_softvol";
+    const device ="ros_mike";
+    const control = "ros_mike_softvol_ctl";
     console.log(`Mike Gain input, ${this.value}`);
     publishAlsaGainMessage(device, control, parseInt(this.value));
 });
