@@ -36,12 +36,15 @@ class Publisher(Node):
 
 
 def main(args=None):
+    # rclpy.init() is a context manager only from Kilted on, so shut down explicitly
+    rclpy.init(args=args)
     try:
-        with rclpy.init(args=args):
-            publisher = Publisher()
-            rclpy.spin(publisher)
+        publisher = Publisher()
+        rclpy.spin(publisher)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    finally:
+        rclpy.try_shutdown()
 
 
 def main_test():

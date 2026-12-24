@@ -30,14 +30,17 @@ class Subscriber(Node):
         GPIO.output(msg.number, GPIO.HIGH if msg.is_on else GPIO.LOW)
 
 def main(args=None):
+    # rclpy.init() is a context manager only from Kilted on, so shut down explicitly
+    rclpy.init(args=args)
     try:
-        with rclpy.init(args=args):
-            subscriber = Subscriber()
-            name = subscriber.get_fully_qualified_name()
-            subscriber.get_logger().info(f'Starting node {name} from gpio_leds')
-            rclpy.spin(subscriber)
+        subscriber = Subscriber()
+        name = subscriber.get_fully_qualified_name()
+        subscriber.get_logger().info(f'Starting node {name} from gpio_leds')
+        rclpy.spin(subscriber)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    finally:
+        rclpy.try_shutdown()
 
     GPIO.cleanup()
 
